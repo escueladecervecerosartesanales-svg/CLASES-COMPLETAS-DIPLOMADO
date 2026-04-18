@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diplomado en Ciencia y Tecnología Cervecera — José Guerrero</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .progress-fill { transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .class-content { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; opacity: 0; }
+        .class-content.open { max-height: 3000px; opacity: 1; }
+        .chevron-icon { transition: transform 0.3s ease; }
+        .chevron-icon.rotated { transform: rotate(180deg); }
+        .module-pill { transition: all 0.2s ease; }
+        .module-pill.active { background-color: #D97706; color: white; box-shadow: 0 4px 14px rgba(217,119,6,0.3); }
+        .card-hover { transition: all 0.25s ease; }
+        .card-hover:hover { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .shimmer { background: linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 3s infinite; }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .pop { animation: pop 0.3s ease; }
+        .toast { animation: toastIn 0.4s ease, toastOut 0.4s ease 2.6s forwards; }
+        @keyframes toastIn { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(20px); } }
+        .hero-bg { background: linear-gradient(135deg, #1c1917 0%, #292524 40%, #44403c 100%); position: relative; overflow: hidden; }
+        .hero-bg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 20%, rgba(217,119,6,0.15) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(245,158,11,0.1) 0%, transparent 50%); }
+        .hero-bg::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+        .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .section-content { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease; opacity: 0; }
+        .section-content.open { max-height: 10000px; opacity: 1; }
+        .book-toc-item { transition: all 0.15s ease; }
+        .book-toc-item:hover { background-color: #FFFBEB; padding-left: 12px; }
+        .criteria-row:nth-child(even) { background-color: #FAFAF9; }
+        .vimeo-btn { transition: all 0.2s ease; }
+        .vimeo-btn:hover { transform: translateX(2px); }
+        .dl-btn { transition: all 0.2s ease; }
+        .dl-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-800 min-h-screen">
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+    <!-- Hero -->
+    <header class="hero-bg text-white relative z-10">
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pt-10 sm:pb-16">
+            <div class="flex items-center justify-between mb-8 sm:mb-12">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-600 flex items-center justify-center shadow-lg"><span class="iconify text-white text-xl sm:text-2xl" data-icon="lucide:beer"></span></div>
+                    <div><p class="text-xs sm:text-sm text-stone-400 font-medium tracking-wide uppercase">Aula Virtual</p><p class="text-sm sm:text-base font-semibold text-stone-200">Escuela de Cerveceros Artesanales</p></div>
+                </div>
+                <button onclick="resetProgress()" class="text-xs text-stone-500 hover:text-stone-300 transition-colors flex items-center gap-1" title="Reiniciar progreso"><span class="iconify text-sm" data-icon="lucide:rotate-ccw"></span><span class="hidden sm:inline">Reiniciar</span></button>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-3">Diplomado en Ciencia<br class="hidden sm:block"> y Tecnología <span class="text-amber-400">Cervecera</span></h1>
+            <p class="text-stone-400 text-sm sm:text-base mb-4 max-w-xl">Programa integral de 6 meses · 24 clases · 37 lecciones en video · Proyecto final</p>
+            <div class="glass-card rounded-xl p-3 sm:p-4 inline-flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm shadow-lg">JG</div>
+                <div><p class="text-sm font-semibold text-stone-200">José Guerrero</p><p class="text-xs text-stone-500">Autor del curso · Escuela de Cerveceros Artesanales</p></div>
+                <span class="iconify text-amber-500 text-lg ml-1" data-icon="lucide:badge-check"></span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                <div class="glass-card rounded-xl p-3 sm:p-4"><p class="text-2xl sm:text-3xl font-bold text-amber-400" id="stat-completed">0</p><p class="text-xs text-stone-400 mt-1">Completadas</p></div>
+                <div class="glass-card rounded-xl p-3 sm:p-4"><p class="text-2xl sm:text-3xl font-bold text-stone-200">37</p><p class="text-xs text-stone-400 mt-1">Lecciones</p></div>
+                <div class="glass-card rounded-xl p-3 sm:p-4"><p class="text-2xl sm:text-3xl font-bold text-stone-200">24</p><p class="text-xs text-stone-400 mt-1">Clases</p></div>
+                <div class="glass-card rounded-xl p-3 sm:p-4"><p class="text-2xl sm:text-3xl font-bold text-amber-400" id="stat-percent">0%</p><p class="text-xs text-stone-400 mt-1">Progreso</p></div>
+            </div>
+            <div class="relative">
+                <div class="flex justify-between items-center mb-2"><span class="text-xs text-stone-500 font-medium">Progreso general</span><span class="text-xs text-amber-400 font-semibold" id="progress-label">0 / 37</span></div>
+                <div class="w-full h-2.5 bg-stone-800 rounded-full overflow-hidden"><div class="progress-fill h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full shimmer" id="progress-bar" style="width: 0%"></div></div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6"><div class="flex gap-2 py-3 overflow-x-auto no-scrollbar" id="module-nav"></div></div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10" id="course-content"></main>
+
+    <footer class="bg-stone-900 text-stone-500 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2"><span class="iconify text-amber-600 text-lg" data-icon="lucide:beer"></span><span class="text-stone-300 font-semibold text-sm">Escuela de Cerveceros Artesanales</span></div>
+                <div class="text-center"><p class="text-xs text-stone-400">Diplomado en Ciencia y Tecnología Cervecera</p><p class="text-xs text-stone-600 mt-0.5">Por José Guerrero · Todos los derechos reservados</p></div>
+            </div>
+        </div>
+    </footer>
+
+<script>
+var courseData = [
+    { id:'fundamentos', number:1, title:'Fundamentos de la Cerveza', icon:'lucide:book-open', description:'Introducción, historia, terminología y estilos cerveceros',
+      classes:[
+        {id:1,title:'Introducción',lessons:[{id:'1.1',videoId:'960379808',hash:'60eeae063e'},{id:'1.2',videoId:'960391190',hash:'dc05247734'}]},
+        {id:2,title:'Historia Cervecera',lessons:[{id:'2.1',videoId:'960396988',hash:'c86b02cc3d'},{id:'2.2',videoId:'960407709',hash:'622d72d569'}]},
+        {id:3,title:'Términos Cerveceros',lessons:[{id:'3.1',videoId:'966949181',hash:'d9e4a2b0d8'},{id:'3.2',videoId:'966972228',hash:'3d60a736ad'}]},
+        {id:4,title:'Estilos Cerveceros',lessons:[{id:'4',videoId:'970867709',hash:'5e94403f93'}]}
+      ]},
+    { id:'materias-primas', number:2, title:'Materias Primas', icon:'lucide:wheat', description:'Malta, lúpulo, agua y levadura: los cuatro pilares',
+      classes:[
+        {id:5,title:'Malta Cervecera',lessons:[{id:'5.1',videoId:'978833219',hash:'b12612daa0'},{id:'5.2',videoId:'978855457',hash:'a9afca78f1'}]},
+        {id:6,title:'Lúpulo Cervecero',lessons:[{id:'6.1',videoId:'986006018',hash:'05d1d2f918'},{id:'6.2',videoId:'986018926',hash:'b1617cabb0'}]},
+        {id:7,title:'Química del Agua Cervecera',lessons:[{id:'7.1',videoId:'739261790',hash:'3df2ab1c14'},{id:'7.2',videoId:'739265487',hash:'0db73206d7'},{id:'7.3',videoId:'739266767',hash:'fc7e00cc7b'}]},
+        {id:8,title:'Levadura Cervecera — Microbiología I',lessons:[{id:'8.1',videoId:'997395937',hash:'3a3cc20b40'},{id:'8.2',videoId:'997394259',hash:'13938572c4'}]}
+      ]},
+    { id:'proceso', number:3, title:'Proceso de Elaboración', icon:'lucide:flask-conical', description:'De la molienda a la carbonatación: el camino de la cerveza',
+      classes:[
+        {id:9,title:'Molienda Cervecera',lessons:[{id:'9',videoId:'997397214',hash:'cf46209345'}]},
+        {id:10,title:'Maceración',lessons:[{id:'10',videoId:'998949547',hash:'f0b461436a'}]},
+        {id:11,title:'Hervido',lessons:[{id:'11',videoId:'1003361479',hash:'d95a0d4aa1'}]},
+        {id:12,title:'Fermentación',lessons:[{id:'12.1',videoId:'1003363626',hash:'92eefdad47'},{id:'12.2',videoId:'1003365044',hash:'0dbd55ab0f'}]},
+        {id:13,title:'Maduración y Embotellado',lessons:[{id:'13.1',videoId:'1005892827',hash:'50fbafbcea'},{id:'13.2',videoId:'1005897179',hash:'cb3e280059'}]},
+        {id:14,title:'Carbonatación Forzada',lessons:[{id:'14',videoId:'1066173969',hash:'4549c71fe7'}]}
+      ]},
+    { id:'estilos', number:4, title:'Estilos y Recetas Especiales', icon:'lucide:palette', description:'Cervezas cannábicas, con frutas, Oktoberfest, IPA y Stout',
+      classes:[
+        {id:15,title:'Cerveza Cannábica',lessons:[{id:'15',videoId:'460794686',hash:'9cd78a651c'}]},
+        {id:16,title:'Cerveza con Frutas',lessons:[{id:'16.1',videoId:'515563684',hash:'dcb5780d0a'},{id:'16.2',videoId:'515567766',hash:'5887fd5259'}]},
+        {id:17,title:'Diseño de Oktoberfest y Viena',lessons:[{id:'17',videoId:'634831767',hash:'aa4e1912f7'}]},
+        {id:18,title:'IPA, NEIPA y Hazy IPA',lessons:[{id:'18.1',videoId:'663540209',hash:'795938568a'},{id:'18.2',videoId:'663541672',hash:'21d4f9386c'},{id:'18.3',videoId:'663542988',hash:'e5d268b9d4'}]},
+        {id:23,title:'Elaboración Cerveza Stout',lessons:[{id:'23',videoId:'493612374',hash:'98e0aa04d4'}]}
+      ]},
+    { id:'profesionalizacion', number:5, title:'Calidad y Profesionalización', icon:'lucide:award', description:'Corrección de errores, normatividad, técnicas, maridaje y control',
+      classes:[
+        {id:19,title:'Corrección de Errores Típicos',lessons:[{id:'19',videoId:'1073420785',hash:'737aa285c3'}]},
+        {id:20,title:'Normatividad Cervecera',lessons:[{id:'20',videoId:'622919846',hash:'1d6f5dffe8'}]},
+        {id:21,title:'Técnicas Cerveceras',lessons:[{id:'21',videoId:'546265929',hash:'2cdde14af3'},{id:'21.1',videoId:'546266464',hash:'723ac8a713'}]},
+        {id:22,title:'Maridaje Cervezas',lessons:[{id:'22',videoId:'1061049967',hash:'c06bd5c651'}]},
+        {id:24,title:'Control de Proceso Cervecero',lessons:[{id:'24',videoId:'1012892449',hash:'24b18edbe7'}]}
+      ]}
+];
+
+var completedLessons = new Set();
+var openClasses = new Set();
+var openSections = new Set();
+
+function getTotalLessons() { return courseData.reduce(function(s,m){return s+m.classes.reduce(function(a,c){return a+c.lessons.length;},0);},0); }
+function getModuleLessons(m) { return m.classes.reduce(function(s,c){return s+c.lessons.length;},0); }
+function getModuleCompleted(m) { return m.classes.reduce(function(s,c){return s+c.lessons.filter(function(l){return completedLessons.has(l.id);}).length;},0); }
+function getClassCompleted(c) { return c.lessons.filter(function(l){return completedLessons.has(l.id);}).length; }
+function isClassComplete(c) { return c.lessons.every(function(l){return completedLessons.has(l.id);}); }
+function isModuleComplete(m) { return m.classes.every(function(c){return isClassComplete(c);}); }
+function saveProgress() { localStorage.setItem('beer-course-progress', JSON.stringify(Array.from(completedLessons))); }
+function loadProgress() { try { var d=JSON.parse(localStorage.getItem('beer-course-progress')); if(Array.isArray(d)) completedLessons=new Set(d); } catch(e){} }
+
+function showToast(msg, type) {
+    var c=document.getElementById('toast-container'), t=document.createElement('div');
+    var bg=type==='warning'?'bg-amber-600':type==='success'?'bg-emerald-600':'bg-stone-700';
+    var ic=type==='warning'?'lucide:trophy':type==='success'?'lucide:check-circle':'lucide:info';
+    t.className='toast '+bg+' text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 text-sm font-medium min-w-[260px]';
+    t.innerHTML='<span class="iconify text-lg" data-icon="'+ic+'"></span>'+msg;
+    c.appendChild(t); setTimeout(function(){t.remove();},3200);
+}
+
+function renderModuleNav() {
+    var nav=document.getElementById('module-nav'), h='';
+    for(var i=0;i<courseData.length;i++){
+        var mod=courseData[i], d=getModuleCompleted(mod), t=getModuleLessons(mod), c=isModuleComplete(mod);
+        h+='<button onclick="scrollToModule(\''+mod.id+'\')" class="module-pill flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-all '+(c?'bg-emerald-50 border-emerald-200 text-emerald-700':'bg-stone-50 border-stone-200 text-stone-600 hover:border-amber-300 hover:text-amber-700')+'" data-module-pill="'+mod.id+'">';
+        h+= c?'<span class="iconify text-sm text-emerald-500" data-icon="lucide:check-circle-2"></span>':'<span class="text-stone-400">'+mod.number+'</span>';
+        h+='<span class="hidden sm:inline">'+mod.title+'</span><span class="sm:hidden">M'+mod.number+'</span>';
+        h+='<span class="text-[10px] opacity-60">'+d+'/'+t+'</span></button>';
+    }
+    nav.innerHTML=h;
+}
+
+function renderCourse() {
+    var main=document.getElementById('course-content');
+    var html='';
+
+    for(var mi=0;mi<courseData.length;mi++){
+        var mod=courseData[mi];
+        var md=getModuleCompleted(mod), mt=getModuleLessons(mod), mc=isModuleComplete(mod);
+        var mp=mt>0?Math.round((md/mt)*100):0;
+
+        html+='<section id="modulo-'+mod.id+'" class="mb-10 scroll-mt-20">';
+        html+='<div class="flex items-start gap-3 sm:gap-4 mb-5">';
+        html+='<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex-shrink-0 flex items-center justify-center shadow-sm '+(mc?'bg-emerald-100':'bg-amber-100')+'">';
+        html+= mc?'<span class="iconify text-emerald-600 text-xl sm:text-2xl" data-icon="lucide:check-circle-2"></span>':'<span class="iconify text-amber-600 text-xl sm:text-2xl" data-icon="'+mod.icon+'"></span>';
+        html+='</div><div class="flex-1 min-w-0">';
+        html+='<div class="flex flex-wrap items-center gap-2 mb-1">';
+        html+='<span class="text-[10px] font-bold uppercase tracking-widest '+(mc?'text-emerald-600':'text-amber-600')+'">Módulo '+mod.number+'</span>';
+        if(mc) html+='<span class="text-[10px] font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Completado</span>';
+        html+='</div>';
+        html+='<h2 class="text-lg sm:text-xl font-bold text-stone-800 tracking-tight">'+mod.title+'</h2>';
+        html+='<p class="text-xs sm:text-sm text-stone-500 mt-0.5">'+mod.description+'</p>';
+        html+='<div class="flex items-center gap-3 mt-2.5"><div class="flex-1 h-1.5 bg-stone-200 rounded-full overflow-hidden max-w-[200px]"><div class="h-full rounded-full transition-all duration-500 '+(mc?'bg-emerald-500':'bg-amber-500')+'" style="width:'+mp+'%"></div></div>';
+        html+='<span class="text-[11px] font-semibold '+(mc?'text-emerald-600':'text-stone-500')+'">'+md+'/'+mt+'</span></div>';
+        html+='</div></div>';
+        html+='<div class="space-y-2.5 ml-0 sm:ml-16">';
+
+        for(var ci=0;ci<mod.classes.length;ci++){
+            var cls=mod.classes[ci];
+            var cd=getClassCompleted(cls), ct=cls.lessons.length, cc=isClassComplete(cls), io=openClasses.has(cls.id);
+
+            html+='<div class="bg-white rounded-xl border '+(cc?'border-emerald-200':'border-stone-200')+' card-hover overflow-hidden shadow-sm">';
+            html+='<button onclick="toggleClass('+cls.id+')" class="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-stone-50 transition-colors">';
+            html+='<div class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold '+(cc?'bg-emerald-100 text-emerald-600':cd>0?'bg-amber-100 text-amber-600':'bg-stone-100 text-stone-400')+'">';
+            html+= cc?'<span class="iconify text-sm" data-icon="lucide:check"></span>':cd>0?cd:cls.id;
+            html+='</div><div class="flex-1 min-w-0">';
+            html+='<p class="text-sm font-semibold text-stone-800 truncate">Clase '+cls.id+': '+cls.title+'</p>';
+            html+='<p class="text-[11px] text-stone-400 mt-0.5">'+ct+' lección'+(ct>1?'es':'')+' de video</p>';
+            html+='</div><div class="flex items-center gap-2 flex-shrink-0">';
+            if(cd>0&&!cc) html+='<span class="text-[10px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">'+cd+'/'+ct+'</span>';
+            html+='<span class="iconify chevron-icon text-stone-400 text-lg '+(io?'rotated':'')+'" data-icon="lucide:chevron-down"></span>';
+            html+='</div></button>';
+            html+='<div class="class-content '+(io?'open':'')+'" id="class-content-'+cls.id+'">';
+            html+='<div class="px-4 pb-4 pt-1 space-y-2">';
+
+            for(var li=0;li<cls.lessons.length;li++){
+                var lesson=cls.lessons[li];
+                var done=completedLessons.has(lesson.id);
+                var vimeoUrl='https://vimeo.com/'+lesson.videoId+'/'+lesson.hash;
+
+                html+='<div class="fade-in rounded-lg '+(done?'bg-emerald-50/50':'bg-stone-50')+' overflow-hidden border '+(done?'border-emerald-100':'border-stone-100')+'">';
+                html+='<div class="flex items-center justify-between px-3 py-2.5">';
+                html+='<div class="flex items-center gap-2.5">';
+                html+='<button onclick="toggleLesson(\''+lesson.id+'\')" class="w-6 h-6 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all '+(done?'bg-emerald-500 border-emerald-500':'border-stone-300 hover:border-amber-400')+'">';
+                if(done) html+='<span class="iconify text-white text-xs" data-icon="lucide:check"></span>';
+                html+='</button>';
+                html+='<p class="text-sm font-medium '+(done?'text-emerald-700':'text-stone-700')+'">Lección '+lesson.id;
+                if(done) html+=' <span class="text-emerald-500 text-xs">· Completada</span>';
+                html+='</p></div>';
+
+                // SOLO BOTÓN VER EN VIDEO → abre Vimeo en nueva pestaña
+                html+='<a href="'+vimeoUrl+'" target="_blank" rel="noopener" class="vimeo-btn text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 flex items-center gap-1.5 px-3 py-1.5 rounded-lg shadow-sm flex-shrink-0">';
+                html+='<span class="iconify text-sm" data-icon="lucide:play"></span>Ver en Video</a>';
+
+                html+='</div></div>';
+            }
+
+            html+='</div></div></div>';
+        }
+        html+='</div></section><hr class="border-stone-200 mb-10">';
+    }
+
+    // ===== LIBRO + PROYECTO FINAL (JUNTOS COMO RECURSOS) =====
+    html+='<section id="recursos" class="scroll-mt-20 mb-10">';
+    html+='<div class="flex items-start gap-3 sm:gap-4 mb-5">';
+    html+='<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex-shrink-0 flex items-center justify-center shadow-sm bg-amber-100"><span class="iconify text-amber-600 text-xl sm:text-2xl" data-icon="lucide:folder-down"></span></div>';
+    html+='<div><span class="text-[10px] font-bold uppercase tracking-widest text-amber-600">Recursos del Diplomado</span>';
+    html+='<h2 class="text-lg sm:text-xl font-bold text-stone-800 tracking-tight">Material de Descarga</h2></div></div>';
+
+    html+='<div class="ml-0 sm:ml-16 grid sm:grid-cols-2 gap-4">';
+
+    // TARJETA LIBRO
+    html+='<div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden card-hover">';
+    html+='<div class="relative bg-gradient-to-br from-stone-800 to-stone-900 p-5">';
+    html+='<div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full -translate-y-1/3 translate-x-1/3"></div>';
+    html+='<div class="relative z-10 flex items-center gap-4">';
+    html+='<div class="w-16 h-20 flex-shrink-0 bg-gradient-to-br from-amber-600 via-amber-700 to-orange-800 rounded-lg shadow-xl flex flex-col items-center justify-center p-2 text-center">';
+    html+='<span class="iconify text-amber-200/60 text-xl" data-icon="lucide:wheat"></span>';
+    html+='<p class="text-white font-bold text-[8px] leading-tight mt-1">El Arte de la Cerveza</p>';
+    html+='</div>';
+    html+='<div class="flex-1 min-w-0">';
+    html+='<p class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Libro Oficial</p>';
+    html+='<h3 class="text-base font-bold text-white leading-tight">El Arte de la Cerveza Artesanal</h3>';
+    html+='<p class="text-stone-400 text-[11px] mt-0.5">José Guerrero · 100 páginas</p>';
+    html+='</div></div></div>';
+    html+='<div class="p-4 space-y-2">';
+    html+='<p class="text-xs text-stone-500 leading-relaxed">Guía completa para cerveceros caseros y profesionales: insumos, equipos, recetas, cálculos, microbiología, estilos cerveceros y más.</p>';
+    html+='<button onclick="descargarLibro()" class="dl-btn w-full flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold px-4 py-3 rounded-xl transition-colors">';
+    html+='<span class="iconify text-lg" data-icon="lucide:download"></span>Descargar eBook (PDF)</button>';
+    html+='</div></div>';
+
+    // TARJETA PROYECTO FINAL
+    html+='<div class="bg-white rounded-2xl border-2 border-amber-200 shadow-sm overflow-hidden card-hover">';
+    html+='<div class="relative bg-gradient-to-br from-amber-600 to-orange-700 p-5">';
+    html+='<div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/3 translate-x-1/3"></div>';
+    html+='<div class="relative z-10 flex items-center gap-4">';
+    html+='<div class="w-16 h-20 flex-shrink-0 bg-white/10 backdrop-blur rounded-lg shadow-xl flex items-center justify-center">';
+    html+='<span class="iconify text-white text-3xl" data-icon="lucide:trophy"></span>';
+    html+='</div>';
+    html+='<div class="flex-1 min-w-0">';
+    html+='<p class="text-[10px] font-bold uppercase tracking-widest text-amber-200">Cierre del Diplomado</p>';
+    html+='<h3 class="text-base font-bold text-white leading-tight">Proyecto Final</h3>';
+    html+='<p class="text-amber-100 text-[11px] mt-0.5">Entrega: 6 meses después de terminar</p>';
+    html+='</div></div></div>';
+    html+='<div class="p-4 space-y-2">';
+    html+='<p class="text-xs text-stone-500 leading-relaxed">Guía completa para la entrega: requisitos, secciones obligatorias, criterios de evaluación (100 pts) y formato.</p>';
+    html+='<button onclick="descargarProyecto()" class="dl-btn w-full flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold px-4 py-3 rounded-xl transition-colors">';
+    html+='<span class="iconify text-lg" data-icon="lucide:download"></span>Descargar Guía del Proyecto (PDF)</button>';
+    html+='</div></div>';
+
+    html+='</div></section><hr class="border-stone-200 mb-10">';
+
+    // ===== CONTENIDO DEL LIBRO (ACORDEÓN) =====
+    html+='<section id="libro-curso" class="scroll-mt-20 mb-10">';
+    html+='<div class="flex items-start gap-3 sm:gap-4 mb-5">';
+    html+='<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex-shrink-0 flex items-center justify-center shadow-sm bg-blue-100"><span class="iconify text-blue-600 text-xl sm:text-2xl" data-icon="lucide:book-open"></span></div>';
+    html+='<div><span class="text-[10px] font-bold uppercase tracking-widest text-blue-600">Material de Estudio</span>';
+    html+='<h2 class="text-lg sm:text-xl font-bold text-stone-800 tracking-tight">Contenido del Libro</h2></div></div>';
+    html+='<div class="ml-0 sm:ml-16 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">';
+    html+='<div class="p-4 sm:p-6">';
+    html+='<button onclick="toggleSection(\'toc\')" class="w-full flex items-center justify-between mb-4">';
+    html+='<h4 class="text-sm font-bold text-stone-700 flex items-center gap-2"><span class="iconify text-stone-400" data-icon="lucide:list"></span>Índice del Libro — El Arte de la Cerveza Artesanal (100 páginas)</h4>';
+    html+='<span class="iconify chevron-icon text-stone-400 text-lg '+(openSections.has('toc')?'rotated':'')+'" data-icon="lucide:chevron-down"></span></button>';
+    html+='<div class="section-content '+(openSections.has('toc')?'open':'')+'" id="sec-toc">';
+    html+='<div class="grid sm:grid-cols-2 gap-x-6 gap-y-0.5">';
+    var tocItems=[['Breve Historia de la Cerveza','10'],['Diferencias entre Cerveza Industrial y Artesanal','10'],['Principales Estilos Cerveceros','11'],['Maltas: El Alma de la Cerveza','12'],['Lúpulos: Amargo y Aromático','14'],['Levaduras: Motor de la Fermentación','17'],['Agua: El Ingrediente Olvidado','21'],['Equipo Cervecero','24'],['Elaboración: Del Grano al Vaso','28'],['Recetas para Diferentes Estilos','33'],['Cálculos: Densidad, Alcohol, Amargor','37'],['Técnicas Avanzadas de Fermentación','40'],['Ajuste de Agua para Estilos','44'],['Cálculos de Sales y Volúmenes','48'],['Microbiología Cervecera','52'],['Análisis Microbiológicos','56'],['Estilos Especiales: Lambic, Stout, Hazy...','60'],['Control de Calidad y Análisis Sensorial','65'],['Maridaje con Comida','69'],['Cálculos y Procedimientos Prácticos','73'],['Carbonatación Forzada y Natural','77'],['Bioquímica Cervecera','81'],['Recetario de Lagers','85'],['Recetario de Ales','89'],['Problemas y Ejercicios','93'],['Recomendaciones y Bibliografía','98']];
+    for(var ti=0;ti<tocItems.length;ti++){
+        html+='<div class="book-toc-item flex items-center gap-2 py-1.5 px-2 rounded-md cursor-default"><span class="text-[10px] text-stone-400 font-mono w-5 text-right flex-shrink-0">'+tocItems[ti][1]+'</span><span class="text-xs text-stone-600">'+tocItems[ti][0]+'</span></div>';
+    }
+    html+='</div></div></div></div></section><hr class="border-stone-200 mb-10">';
+
+    // ===== PROYECTO FINAL DETALLADO =====
+    html+='<section id="proyecto-final" class="scroll-mt-20 mb-8">';
+    html+='<div class="flex items-start gap-3 sm:gap-4 mb-5">';
+    html+='<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex-shrink-0 flex items-center justify-center shadow-sm bg-amber-100"><span class="iconify text-amber-600 text-xl sm:text-2xl" data-icon="lucide:trophy"></span></div>';
+    html+='<div><span class="text-[10px] font-bold uppercase tracking-widest text-amber-600">Cierre del Diplomado</span>';
+    html+='<h2 class="text-lg sm:text-xl font-bold text-stone-800 tracking-tight">Proyecto Final — Elaboración de Cerveza Artesanal</h2></div></div>';
+    html+='<div class="ml-0 sm:ml-16 space-y-4">';
+
+    // Info banner
+    html+='<div class="relative overflow-hidden rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 sm:p-7">';
+    html+='<div class="absolute top-0 right-0 w-40 h-40 bg-amber-200/20 rounded-full -translate-y-1/2 translate-x-1/2"></div>';
+    html+='<div class="relative z-10">';
+    html+='<div class="flex flex-wrap items-start gap-4 mb-4">';
+    html+='<div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0"><span class="iconify text-red-500 text-lg" data-icon="lucide:calendar-clock"></span></div><div><p class="text-xs font-bold text-stone-800">Fecha de Entrega</p><p class="text-xs text-stone-500">6 meses después de terminado el diplomado</p></div></div>';
+    html+='<div class="hidden sm:block w-px h-10 bg-stone-200"></div>';
+    html+='<div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0"><span class="iconify text-blue-500 text-lg" data-icon="lucide:file-text"></span></div><div><p class="text-xs font-bold text-stone-800">Formato</p><p class="text-xs text-stone-500">PDF · Máximo 15 páginas (sin anexos)</p></div></div>';
+    html+='<div class="hidden sm:block w-px h-10 bg-stone-200"></div>';
+    html+='<div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0"><span class="iconify text-purple-500 text-lg" data-icon="lucide:package"></span></div><div><p class="text-xs font-bold text-stone-800">Envío Físico</p><p class="text-xs text-stone-500">Cerveza para cata (costo de envío por alumno)</p></div></div>';
+    html+='</div>';
+    html+='<div class="bg-stone-800 rounded-lg px-4 py-3 inline-flex items-center gap-2"><span class="iconify text-amber-400" data-icon="lucide:file-output"></span><code class="text-xs text-amber-200 font-mono">Proyecto_Cerveza_NombreAlumno.pdf</code></div>';
+    html+='</div></div>';
+
+    // Secciones acordeón
+    html+='<div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">';
+    html+='<div class="px-5 py-4 border-b border-stone-100"><h4 class="text-sm font-bold text-stone-700 flex items-center gap-2"><span class="iconify text-amber-500" data-icon="lucide:clipboard-list"></span>Secciones Obligatorias del Informe</h4></div>';
+    html+='<div class="divide-y divide-stone-100">';
+
+    html+=makePS('1','Introducción','ps1','bg-amber-100 text-amber-700',
+        '<p class="text-xs text-stone-500 mb-2">Breve descripción del estilo de cerveza elaborado:</p><ul class="text-xs text-stone-600 space-y-1.5"><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Nombre de la cerveza</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Estilo cervecero (según BJCP si aplica)</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Motivación para elegir este estilo</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Inspiración o referencias usadas en la formulación</li></ul>');
+
+    html+=makePS('2','Ingredientes y Materiales','ps2','bg-amber-100 text-amber-700',
+        '<div class="space-y-2"><p class="text-xs font-semibold text-stone-700">Ingredientes:</p><ul class="text-xs text-stone-600 space-y-1"><li class="flex items-start gap-2"><span class="text-amber-500 font-bold flex-shrink-0">•</span>Malta(s): Tipo, cantidad en gramos o kilogramos</li><li class="flex items-start gap-2"><span class="text-amber-500 font-bold flex-shrink-0">•</span>Lúpulo(s): Tipo, alfa ácidos y cantidad en gramos</li><li class="flex items-start gap-2"><span class="text-amber-500 font-bold flex-shrink-0">•</span>Levadura: Tipo, cepa y cantidad</li><li class="flex items-start gap-2"><span class="text-amber-500 font-bold flex-shrink-0">•</span>Agua: Características</li><li class="flex items-start gap-2"><span class="text-amber-500 font-bold flex-shrink-0">•</span>Adjuntos: Azúcares, frutas, especias u otros</li></ul><p class="text-xs font-semibold text-stone-700 mt-2">Equipos:</p><p class="text-xs text-stone-500">Macerador, olla de hervor, fermentador, densímetro/refractómetro, termómetro, entre otros.</p></div>');
+
+    html+=makePS('3','Proceso de Elaboración','ps3','bg-amber-100 text-amber-700',
+        '<p class="text-xs text-stone-500 mb-2">Describir detalladamente cada etapa:</p><ul class="text-xs text-stone-600 space-y-1.5"><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Molienda de la malta</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Maceración: Temperatura, tiempo y relación agua/grano</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Filtrado y lavado del grano</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Hervor: Duración y adiciones de lúpulo con tiempos</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Enfriamiento: Método y temperatura final</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Fermentación: Temperatura, tiempo, tipo, atenuación</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Maduración y acondicionamiento</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Carbonatación: Natural o forzada</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Embotellado y etiquetado</li></ul><div class="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3"><p class="text-xs font-semibold text-amber-800 flex items-center gap-1.5 mb-1"><span class="iconify" data-icon="lucide:camera"></span>Evidencia requerida</p><p class="text-xs text-amber-700">Imágenes claras de cada etapa y un video corto de la cerveza servida en un vaso.</p></div>');
+
+    html+=makePS('4','Cálculos y Parámetros','ps4','bg-amber-100 text-amber-700',
+        '<ul class="text-xs text-stone-600 space-y-1.5"><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Densidad inicial (OG) y final (FG) para calcular ABV</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Color (SRM o EBC)</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Amargor (IBU)</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Eficiencia del macerado (%)</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Carbonatación: Volúmenes de CO₂ y azúcar para refermentación</li></ul>');
+
+    html+=makePS('5','Resultados y Evaluación Sensorial','ps5','bg-amber-100 text-amber-700',
+        '<ul class="text-xs text-stone-600 space-y-1.5"><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Apariencia: Color, turbidez, espuma</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Aroma: Malta, lúpulo, ésteres, defectos</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Sabor: Equilibrio dulce/amargo</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Sensación en boca: Cuerpo, carbonatación, alcohol</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:check"></span>Impresión general vs estilo esperado</li></ul><p class="text-xs text-stone-500 mt-2 italic">Se recomienda fichas de evaluación BJCP.</p><div class="mt-2 bg-blue-50 border border-blue-200 rounded-lg p-3"><p class="text-xs font-semibold text-blue-800 flex items-center gap-1.5 mb-1"><span class="iconify" data-icon="lucide:camera"></span>Evidencia</p><p class="text-xs text-blue-700">Fotos del producto final en vaso adecuado.</p></div>');
+
+    html+=makePS('6','Reflexión Final','ps6','bg-amber-100 text-amber-700',
+        '<p class="text-xs text-stone-500 mb-2">Preguntas a responder:</p><ul class="text-xs text-stone-600 space-y-1.5"><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:help-circle"></span>¿Qué dificultades encontraron y cómo las resolvieron?</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:help-circle"></span>¿Qué mejorarían en una futura elaboración?</li><li class="flex items-start gap-2"><span class="iconify text-amber-400 mt-0.5 flex-shrink-0" data-icon="lucide:help-circle"></span>¿El resultado final cumplió sus expectativas?</li></ul>');
+
+    html+=makePS('7','Formato y Entrega','ps7','bg-red-100 text-red-700',
+        '<div class="space-y-3"><div class="grid sm:grid-cols-2 gap-3"><div class="bg-stone-50 rounded-lg p-3 border border-stone-100"><p class="text-xs font-bold text-stone-700 mb-1.5">Documento PDF</p><ul class="text-xs text-stone-600 space-y-1"><li>• Formato: PDF</li><li>• Nombre: Proyecto_Cerveza_NombreAlumno.pdf</li><li>• Máximo 15 páginas (sin anexos)</li></ul></div><div class="bg-stone-50 rounded-lg p-3 border border-stone-100"><p class="text-xs font-bold text-stone-700 mb-1.5">Evidencia Adicional</p><ul class="text-xs text-stone-600 space-y-1"><li>• Fotos del proceso y cerveza final</li><li>• Video corto de la cerveza servida</li></ul></div></div><div class="bg-red-50 border border-red-200 rounded-lg p-3"><p class="text-xs font-bold text-red-800 flex items-center gap-1.5 mb-2"><span class="iconify" data-icon="lucide:package"></span>Envío de Cerveza para Cata por José Guerrero</p><ul class="text-xs text-red-700 space-y-1"><li>• Dirección: a convenir</li><li>• Método: Correo electrónico (PDF) + paquetería (cerveza)</li><li class="font-semibold">• El costo de envío debe ser cubierto por el alumno</li></ul></div></div>');
+
+    // S8 Criterios
+    var critHtml='<div class="bg-stone-50 rounded-xl border border-stone-100 overflow-hidden mb-4"><div class="grid grid-cols-[1fr_auto] text-xs">';
+    critHtml+='<div class="px-4 py-2.5 font-bold text-stone-700 bg-stone-100">Criterio</div><div class="px-4 py-2.5 font-bold text-stone-700 bg-stone-100 text-right w-20">Puntos</div>';
+    var cd=[['Documentación completa',20],['Precisión en cálculos',15],['Proceso bien explicado',20],['Evidencia fotográfica',15],['Evaluación sensorial',15],['Reflexión final',10],['Presentación del documento',5]];
+    for(var cr=0;cr<cd.length;cr++){critHtml+='<div class="criteria-row px-4 py-2.5 text-stone-600">'+cd[cr][0]+'</div><div class="criteria-row px-4 py-2.5 text-stone-700 font-semibold text-right w-20">'+cd[cr][1]+' pts</div>';}
+    critHtml+='<div class="px-4 py-3 font-bold text-white bg-gradient-to-r from-amber-600 to-amber-500">TOTAL</div><div class="px-4 py-3 font-bold text-white bg-gradient-to-r from-amber-600 to-amber-500 text-right w-20 text-lg">100</div></div></div>';
+    critHtml+='<div class="space-y-2">';
+    var bars=[['Documentación completa',20,'bg-amber-500'],['Proceso bien explicado',20,'bg-amber-500'],['Precisión en cálculos',15,'bg-orange-400'],['Evidencia fotográfica',15,'bg-orange-400'],['Evaluación sensorial',15,'bg-orange-400'],['Reflexión final',10,'bg-yellow-400'],['Presentación',5,'bg-yellow-300']];
+    for(var bi=0;bi<bars.length;bi++){critHtml+='<div class="flex items-center gap-2"><span class="text-[10px] text-stone-500 w-36 text-right flex-shrink-0 hidden sm:block">'+bars[bi][0]+'</span><div class="flex-1 h-3 bg-stone-100 rounded-full overflow-hidden"><div class="h-full '+bars[bi][2]+' rounded-full" style="width:'+bars[bi][1]+'%"></div></div><span class="text-[10px] font-bold text-stone-500 w-10 flex-shrink-0">'+bars[bi][1]+' pts</span></div>';}
+    critHtml+='</div>';
+    html+=makePS('8','Criterios de Evaluación','ps8','bg-emerald-100 text-emerald-700','<span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">100 pts</span>',critHtml);
+
+    html+='</div></div>';
+
+    html+='<div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">';
+    html+='<span class="iconify text-emerald-500 text-xl flex-shrink-0 mt-0.5" data-icon="lucide:sparkles"></span>';
+    html+='<div><p class="text-sm font-semibold text-emerald-800">¡Éxito en la elaboración de tu cerveza!</p><p class="text-xs text-emerald-600 mt-0.5">Tienes 6 meses después de terminar el diplomado. Utiliza el libro del curso como referencia durante todo el proceso.</p></div></div>';
+
+    html+='</div></section>';
+    main.innerHTML=html;
+}
+
+function makePS(num,title,secId,colorCls,contentHtml,extraHtml,contentHtml2) {
+    var isOpen=openSections.has(secId);
+    var h='<div class="px-5">';
+    h+='<button onclick="toggleSection(\''+secId+'\')" class="w-full flex items-center justify-between py-4">';
+    h+='<div class="flex items-center gap-3"><span class="w-7 h-7 rounded-lg '+colorCls+' text-xs font-bold flex items-center justify-center flex-shrink-0">'+num+'</span>';
+    h+='<span class="text-sm font-semibold text-stone-700 text-left">'+title+'</span>';
+    if(extraHtml) h+=extraHtml;
+    h+='</div><span class="iconify chevron-icon text-stone-400 text-lg '+(isOpen?'rotated':'')+'" data-icon="lucide:chevron-down"></span></button>';
+    h+='<div class="section-content '+(isOpen?'open':'')+'" id="sec-'+secId+'">';
+    h+='<div class="pb-4 pl-10 space-y-2">'+contentHtml;
+    if(contentHtml2) h+=contentHtml2;
+    h+='</div></div></div>';
+    return h;
+}
+
+// ===== DESCARGA LIBRO =====
+function descargarLibro() {
+    var text = 'EL ARTE DE LA CERVEZA ARTESANAL\n';
+    text += 'Guía Completa para Cerveceros Caseros y Profesionales\n';
+    text += 'Por José Guerrero\n';
+    text += 'Escuela de Cerveceros Artesanales\n';
+    text += '═══════════════════════════════════════════\n\n';
+    text += 'CONTENIDO:\n\n';
+    text += 'p.10  — Breve Historia de la Cerveza\n';
+    text += 'p.10  — Diferencias entre Cerveza Industrial y Artesanal\n';
+    text += 'p.11  — Principales Estilos Cerveceros y sus Características\n';
+    text += 'p.12  — Maltas: El Alma de la Cerveza\n';
+    text += 'p.14  — Lúpulos: El Toque Amargo y Aromático\n';
+    text += 'p.17  — Levaduras: El Motor de la Fermentación\n';
+    text += 'p.21  — Agua: El Ingrediente Olvidado de la Cerveza\n';
+    text += 'p.24  — Equipo Cervecero: Herramientas para Crear tu Propia Cerveza\n';
+    text += 'p.28  — Elaboración de Cerveza: Desde el Grano hasta el Vaso\n';
+    text += 'p.33  — Recetas para Diferentes Estilos Cerveceros\n';
+    text += 'p.37  — Cálculos y Ajustes: Densidad, Alcohol, Amargor\n';
+    text += 'p.40  — Técnicas Avanzadas: Fermentación, Maduración y Carbonatación\n';
+    text += 'p.44  — Ajuste de Agua para Diferentes Estilos\n';
+    text += 'p.48  — Ajuste de Agua: Cálculos para Sales y Volúmenes\n';
+    text += 'p.52  — Microbiología Cervecera: Levaduras y Bacterias\n';
+    text += 'p.56  — Análisis Microbiológicos: Conteo de Levaduras y Calidad\n';
+    text += 'p.60  — Estilos Especiales: Lambic, Oscuras, con Miel, Lager, IPA, Hazy\n';
+    text += 'p.65  — Control de Calidad y Análisis Sensorial\n';
+    text += 'p.69  — Maridaje: Cómo Combinar Cerveza con Comida\n';
+    text += 'p.73  — Cálculos y Procedimientos Prácticos\n';
+    text += 'p.77  — Carbonatación Forzada y Natural: Cálculos y Procedimientos\n';
+    text += 'p.81  — Bioquímica Cervecera: Reacciones y Procesos Clave\n';
+    text += 'p.85  — Recetario de Cervezas: Comenzando con Lager\n';
+    text += 'p.89  — Recetario de Cervezas: Explorando las Ales\n';
+    text += 'p.93  — Problemas y Ejercicios: Cómo Resolverlos\n';
+    text += 'p.98  — Recomendaciones Finales y Bibliografía\n\n';
+    text += '═══════════════════════════════════════════\n\n';
+    text += 'NOTA: Este es el índice de contenido del libro oficial del diplomado.\n';
+    text += 'El archivo PDF completo con todo el contenido (100 páginas) debe ser\n';
+    text += 'proporcionado por el administrador del curso y reemplazar este archivo.\n\n';
+    text += 'Para actualizar este botón con el PDF real:\n';
+    text += '1. Sube el archivo PDF a tu servidor o hosting\n';
+    text += '2. En el código, busca la función descargarLibro()\n';
+    text += '3. Reemplaza con: window.open("URL_DEL_PDF", "_blank")\n\n';
+    text += '© José Guerrero — Escuela de Cerveceros Artesanales\n';
+
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'El_Arte_de_la_Cerveza_Artesanal_Jose_Guerrero.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Descarga del libro iniciada', 'success');
+}
+
+// ===== DESCARGA PROYECTO FINAL =====
+function descargarProyecto() {
+    var text = 'GUÍA PARA LA ENTREGA DEL PROYECTO FINAL\n';
+    text += 'ELABORACIÓN DE CERVEZA ARTESANAL\n';
+    text += '═══════════════════════════════════════════\n\n';
+    text += 'Diplomado en Ciencia y Tecnología Cervecera\n';
+    text += 'Por José Guerrero — Escuela de Cerveceros Artesanales\n\n';
+    text += 'FECHA DE ENTREGA: 6 meses después de terminado el diplomado\n\n';
+    text += 'FORMATO DEL DOCUMENTO:\n';
+    text += '• Formato: PDF\n';
+    text += '• Nombre del archivo: Proyecto_Cerveza_NombreAlumno.pdf\n';
+    text += '• Extensión máxima: 15 páginas (sin contar anexos como fotos y videos)\n\n';
+    text += '═══════════════════════════════════════════\n\n';
+    text += '1. INTRODUCCIÓN\n';
+    text += '─────────────────\n';
+    text += 'Breve descripción del estilo de cerveza elaborado.\n';
+    text += 'Elementos a incluir:\n';
+    text += '• Nombre de la cerveza\n';
+    text += '• Estilo cervecero (según BJCP si aplica)\n';
+    text += '• Motivación para elegir este estilo\n';
+    text += '• Inspiración o referencias usadas en la formulación de la receta\n\n';
+    text += '2. INGREDIENTES Y MATERIALES\n';
+    text += '──────────────────────────────\n';
+    text += 'Lista de ingredientes:\n';
+    text += '• Malta(s): Tipo, cantidad en gramos o kilogramos\n';
+    text += '• Lúpulo(s): Tipo, alfa ácidos y cantidad en gramos\n';
+    text += '• Levadura: Tipo, cepa y cantidad utilizada\n';
+    text += '• Agua: Características (si se ajustó con sales o si fue agua filtrada, de manantial, etc.)\n';
+    text += '• Adjuntos: Azúcares, frutas, especias u otros ingredientes opcionales\n\n';
+    text += 'Lista de equipos y utensilios:\n';
+    text += '• Macerador\n';
+    text += '• Olla de hervor\n';
+    text += '• Fermentador\n';
+    text += '• Densímetro / refractómetro\n';
+    text += '• Termómetro, entre otros\n\n';
+    text += '3. PROCESO DE ELABORACIÓN\n';
+    text += '─────────────────────────\n';
+    text += 'Pasos a documentar:\n';
+    text += '• Molienda de la malta (si aplica)\n';
+    text += '• Maceración: Temperatura, tiempo y relación agua/grano\n';
+    text += '• Filtrado y lavado del grano\n';
+    text += '• Hervor: Duración y adiciones de lúpulo con tiempos\n';
+    text += '• Enfriamiento: Método utilizado y temperatura final antes de la fermentación\n';
+    text += '• Fermentación: Temperatura y tiempo, tipo (alta o baja), seguimiento de la atenuación\n';
+    text += '• Maduración y acondicionamiento: En frío o en botella\n';
+    text += '• Carbonatación natural o forzada\n';
+    text += '• Embotellado y etiquetado: Método de embotellado, diseño de etiqueta (opcional pero recomendado)\n\n';
+    text += 'EVIDENCIA FOTOGRÁFICA Y EN VIDEO:\n';
+    text += 'Se deben incluir imágenes claras de cada etapa del proceso y un video corto\n';
+    text += 'mostrando la cerveza servida en un vaso.\n\n';
+    text += '4. CÁLCULOS Y PARÁMETROS\n';
+    text += '──────────────────────────\n';
+    text += 'Datos a calcular:\n';
+    text += '• Densidad inicial (OG) y final (FG): Para calcular el ABV (Alcohol por Volumen)\n';
+    text += '• Color (SRM o EBC)\n';
+    text += '• Amargor (IBU)\n';
+    text += '• Eficiencia del macerado (%)\n';
+    text += '• Carbonatación: Volúmenes de CO₂ deseados y cantidad de azúcar para la\n';
+    text += '  refermentación en botella (si aplica)\n\n';
+    text += '5. RESULTADOS Y EVALUACIÓN SENSORIAL\n';
+    text += '─────────────────────────────────────\n';
+    text += 'Realizar una cata siguiendo criterios organolépticos:\n';
+    text += '• Apariencia: Color, turbidez, formación y retención de espuma\n';
+    text += '• Aroma: Presencia de malta, lúpulo, ésteres, defectos\n';
+    text += '• Sabor: Equilibrio entre dulce, amargo y otros sabores\n';
+    text += '• Sensación en boca: Cuerpo, carbonatación, alcohol percibido\n';
+    text += '• Impresión general: Comparación con el estilo esperado\n';
+    text += 'Se recomienda usar fichas de evaluación como las del BJCP.\n';
+    text += 'Evidencia: Incluir fotos del producto final en un vaso adecuado.\n\n';
+    text += '6. REFLEXIÓN FINAL\n';
+    text += '──────────────────\n';
+    text += 'Preguntas a responder:\n';
+    text += '• ¿Qué dificultades encontraron y cómo las resolvieron?\n';
+    text += '• ¿Qué mejorarían en una futura elaboración?\n';
+    text += '• ¿El resultado final cumplió sus expectativas?\n\n';
+    text += '7. FORMATO Y ENTREGA DEL PROYECTO\n';
+    text += '──────────────────────────────────\n';
+    text += 'Formato del documento:\n';
+    text += '• Formato: PDF\n';
+    text += '• Nombre del archivo: "Proyecto_Cerveza_NombreAlumno.pdf"\n';
+    text += '• Extensión máxima: 15 páginas (sin contar anexos como fotos y videos)\n';
+    text += '• Evidencia adicional: Fotografías del proceso y cerveza final, video corto\n\n';
+    text += 'ENVÍO DE CERVEZA ELABORADA PARA CATA POR JOSÉ GUERRERO\n';
+    text += '• Dirección de entrega: a convenir\n';
+    text += '• Método de entrega: Correo electrónico y paquetería\n';
+    text += '• El costo de envío debe ser cubierto por el alumno\n\n';
+    text += '8. CRITERIOS DE EVALUACIÓN\n';
+    text += '───────────────────────────\n';
+    text += '• Documentación completa .............. 20 pts\n';
+    text += '• Precisión en cálculos ................ 15 pts\n';
+    text += '• Proceso bien explicado .............. 20 pts\n';
+    text += '• Evidencia fotográfica ................ 15 pts\n';
+    text += '• Evaluación sensorial ................ 15 pts\n';
+    text += '• Reflexión final ..................... 10 pts\n';
+    text += '• Presentación del documento ........... 5 pts\n';
+    text += '─────────────────────────────────────\n';
+    text += '  TOTAL .............................. 100 pts\n\n';
+    text += '═══════════════════════════════════════════\n\n';
+    text += 'NOTA: Esta es la guía de proyecto en formato de texto.\n';
+    text += 'Para actualizar con el PDF real del proyecto:\n';
+    text += '1. Sube el archivo PDF a tu servidor o hosting\n';
+    text += '2. En el código, busca la función descargarProyecto()\n';
+    text += '3. Reemplaza con: window.open("URL_DEL_PDF", "_blank")\n\n';
+    text += '© José Guerrero — Escuela de Cerveceros Artesanales\n';
+
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Guia_Proyecto_Final_Cerveza_Artesanal.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Descarga del proyecto final iniciada', 'success');
+}
+
+function updateProgress() {
+    var total=getTotalLessons(), done=completedLessons.size, percent=total>0?Math.round((done/total)*100):0;
+    document.getElementById('progress-bar').style.width=percent+'%';
+    document.getElementById('progress-label').textContent=done+' / '+total;
+    document.getElementById('stat-completed').textContent=done;
+    document.getElementById('stat-percent').textContent=percent+'%';
+    renderModuleNav();
+}
+
+function toggleClass(cid) {
+    if(openClasses.has(cid)) openClasses.delete(cid); else openClasses.add(cid);
+    var el=document.getElementById('class-content-'+cid), ch=el.previousElementSibling.querySelector('.chevron-icon');
+    if(openClasses.has(cid)){el.classList.add('open');ch.classList.add('rotated');}else{el.classList.remove('open');ch.classList.remove('rotated');}
+}
+
+function toggleSection(sid) {
+    if(openSections.has(sid)) openSections.delete(sid); else openSections.add(sid);
+    var el=document.getElementById('sec-'+sid), btn=el.previousElementSibling, ch=btn.querySelector('.chevron-icon');
+    if(openSections.has(sid)){el.classList.add('open');if(ch)ch.classList.add('rotated');}else{el.classList.remove('open');if(ch)ch.classList.remove('rotated');}
+}
+
+function toggleLesson(lid) {
+    if(completedLessons.has(lid)) completedLessons.delete(lid);
+    else { completedLessons.add(lid); var b=event.currentTarget; b.classList.add('pop'); setTimeout(function(){b.classList.remove('pop');},300); }
+    saveProgress();
+    for(var i=0;i<courseData.length;i++){var m=courseData[i];var w=document.querySelector('[data-module-pill="'+m.id+'"]');if(w&&w.classList.contains('bg-emerald-50')==false&&isModuleComplete(m)){(function(n){setTimeout(function(){showToast('🎉 ¡Módulo '+n+' completado!','warning');},300);})(m.number);}}
+    if(completedLessons.size===getTotalLessons())setTimeout(function(){showToast('🏆 ¡Felicidades! Completaste todo el diplomado','warning');},600);
+    renderCourse(); updateProgress();
+    openClasses.forEach(function(cid){var el=document.getElementById('class-content-'+cid);if(el){el.classList.add('open');var c=el.previousElementSibling.querySelector('.chevron-icon');if(c)c.classList.add('rotated');}});
+    openSections.forEach(function(sid){var el=document.getElementById('sec-'+sid);if(el){el.classList.add('open');var b=el.previousElementSibling;var c=b.querySelector('.chevron-icon');if(c)c.classList.add('rotated');}});
+}
+
+function scrollToModule(mid){var el=document.getElementById('modulo-'+mid);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+
+function resetProgress(){
+    if(completedLessons.size===0)return;
+    var o=document.createElement('div');o.className='fixed inset-0 z-50 flex items-center justify-center p-4';
+    o.innerHTML='<div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="this.parentElement.remove()"></div><div class="relative bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full fade-in"><div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4"><span class="iconify text-red-500 text-2xl" data-icon="lucide:alert-triangle"></span></div><h3 class="text-lg font-bold text-stone-800 text-center mb-2">Reiniciar progreso</h3><p class="text-sm text-stone-500 text-center mb-6">¿Estás seguro? Se perderá todo el avance.</p><div class="flex gap-3"><button onclick="this.closest(\'.fixed\').remove()" class="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 text-sm font-medium text-stone-600 hover:bg-stone-50 transition-colors">Cancelar</button><button onclick="confirmReset();this.closest(\'.fixed\').remove();" class="flex-1 px-4 py-2.5 rounded-xl bg-red-500 text-sm font-medium text-white hover:bg-red-600 transition-colors">Reiniciar</button></div></div>';
+    document.body.appendChild(o);
+}
+
+function confirmReset(){completedLessons.clear();openClasses.clear();openSections.clear();saveProgress();renderCourse();updateProgress();showToast('Progreso reiniciado','info');}
+
+loadProgress(); renderCourse(); updateProgress();
+
+var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){var mid=e.target.id.replace('modulo-','');document.querySelectorAll('[data-module-pill]').forEach(function(p){p.classList.remove('active');});var a=document.querySelector('[data-module-pill="'+mid+'"]');if(a&&!a.classList.contains('bg-emerald-50'))a.classList.add('active');}});},{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('[id^="modulo-"]').forEach(function(el){observer.observe(el);});
+</script>
+
+</body>
+</html>
